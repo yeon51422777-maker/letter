@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>예수님께 편지 보내기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FFF8F0;--brown:#6B3F1E;--pink:#F4A6A0;--gold:#D4A853;--border:#E8C9A0;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{min-height:100vh;background:linear-gradient(160deg,#f0f7ff 0%,#fde8dc 60%,#fff3ec 100%);font-family:"Noto Sans KR",sans-serif;}
+
+.header{text-align:center;padding:30px 20px 16px;}
+.header-emoji{font-size:48px;display:block;margin-bottom:8px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+.header h1{font-size:21px;color:var(--brown);font-weight:700;letter-spacing:1.5px;margin-bottom:3px;}
+.header p{font-size:12px;color:#a07050;letter-spacing:0.8px;}
+
+.letter-card{margin:0 16px 20px;background:#fffdf8;border-radius:18px;box-shadow:0 6px 28px rgba(139,80,40,0.13),inset 0 1px 0 rgba(255,255,255,0.9);border:1.5px solid var(--border);overflow:hidden;}
+.card-top{height:40px;background:linear-gradient(135deg,#fce4cc,#f8c8a8);border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;gap:10px;}
+.card-top .dec{font-size:15px;opacity:0.6;}
+.card-top .ttl{font-size:12px;color:var(--brown);font-weight:700;letter-spacing:2px;}
+.card-body{padding:18px 18px 22px;background-image:repeating-linear-gradient(transparent,transparent 36px,rgba(180,150,120,0.12) 36px,rgba(180,150,120,0.12) 37px);background-position:0 50px;}
+
+.lbl{font-size:14px;color:rgba(0,0,0,0.80);font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:0.5px;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+
+/* 텍스트박스 */
+.tbox{width:100%;background:rgba(255,255,255,0.82);border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;font-size:14px;font-family:"Noto Sans KR",sans-serif;font-weight:400;color:rgba(0,0,0,0.82);outline:none;transition:border-color .2s,box-shadow .2s;margin-bottom:18px;}
+.tbox::placeholder{color:#c9a888;font-size:13px;}
+.tbox:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(244,166,160,0.15);}
+textarea.tbox{min-height:130px;resize:none;line-height:1.7;}
+
+/* 이모지 */
+.emoji-grid{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;margin-bottom:18px;}
+.emoji-btn{width:50px;height:50px;border-radius:13px;border:2px solid var(--border);background:rgba(255,255,255,0.75);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;user-select:none;}
+.emoji-btn:active{transform:scale(.91);}
+.emoji-btn.on{border-color:var(--pink);background:rgba(244,166,160,0.14);box-shadow:0 0 0 3px rgba(244,166,160,0.22);transform:scale(1.06);}
+.emoji-btn.on::after{content:"✓";position:absolute;top:-5px;right:-5px;width:15px;height:15px;background:var(--pink);color:#fff;border-radius:50%;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+.char-count{text-align:right;font-size:11px;color:#b08060;margin-top:-14px;margin-bottom:4px;}
+.char-count.warn{color:#e07050;}
+
+.send-wrap{padding:0 16px 32px;}
+.send-btn{width:100%;padding:17px;border-radius:16px;border:none;background:linear-gradient(135deg,#F4A6A0,#e87a6a);color:#fff;font-size:16px;font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:2.5px;cursor:pointer;box-shadow:0 5px 18px rgba(244,120,100,0.38);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:9px;}
+.send-btn:active{transform:scale(.97);}
+.send-btn:disabled{opacity:.6;pointer-events:none;}
+.send-btn .ico{font-size:20px;animation:float 2s ease-in-out infinite;}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.5);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.success{display:none;text-align:center;padding:64px 28px;animation:fadeUp .5s ease-out;}
+.success.show{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.suc-icon{font-size:76px;display:block;margin-bottom:18px;animation:float 3s ease-in-out infinite;}
+.suc-title{font-size:22px;color:var(--brown);font-weight:700;margin-bottom:10px;letter-spacing:1.5px;}
+.suc-msg{font-size:14px;color:#a07050;line-height:1.85;margin-bottom:28px;}
+.again-btn{padding:13px 34px;border-radius:50px;border:2px solid var(--border);background:transparent;color:var(--brown);font-size:13px;font-family:"Noto Sans KR",sans-serif;cursor:pointer;letter-spacing:1.5px;}
+.again-btn:active{transform:scale(.96);}
+
+#overlay{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden;}
+.fly{position:absolute;font-size:18px;animation:flyUp 1.2s ease-out forwards;}
+@keyframes flyUp{0%{transform:translate(0,0) scale(1) rotate(0deg);opacity:1;}100%{transform:translate(var(--tx),var(--ty)) scale(.3) rotate(360deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="header">
+    <span class="header-emoji">🕊️</span>
+    <h1>예수님께 편지 보내기</h1>
+    <p>마음속 이야기를 전해보세요</p>
+  </div>
+  <div class="letter-card">
+    <div class="card-top">
+      <span class="dec">✦</span><span class="ttl">나의 편지</span><span class="dec">✦</span>
+    </div>
+    <div class="card-body">
+      <div class="lbl">✝️ &nbsp;이름 (선택)</div>
+      <input class="tbox" id="name" type="text" placeholder="이름 또는 닉네임" maxlength="20">
+      <div class="lbl">💛 &nbsp;마음을 표현해요</div>
+      <div class="emoji-grid">
+        <button class="emoji-btn" data-e="✝️">✝️</button>
+        <button class="emoji-btn" data-e="🕊️">🕊️</button>
+        <button class="emoji-btn" data-e="🙏">🙏</button>
+        <button class="emoji-btn" data-e="❤️">❤️</button>
+        <button class="emoji-btn" data-e="⭐">⭐</button>
+        <button class="emoji-btn" data-e="🌿">🌿</button>
+      </div>
+      <div class="lbl">✉️ &nbsp;편지 내용</div>
+      <textarea class="tbox" id="msg" maxlength="150" placeholder="예수님께 전하고 싶은 말을 써보세요...&#10;감사한 것, 기도 제목, 사랑의 고백&#10;무엇이든 좋아요 ♡"></textarea>
+      <div class="char-count" id="cnt">0 / 150</div>
+    </div>
+  </div>
+  <div class="send-wrap">
+    <button class="send-btn" id="sendBtn">
+      <span class="ico">✉️</span>예수님께 보내기
+      <div class="spinner" id="sp"></div>
+    </button>
+  </div>
+</div>
+
+<div id="suc" class="success">
+  <span class="suc-icon">🕊️</span>
+  <div class="suc-title">편지가 전달됐어요!</div>
+  <div class="suc-msg">당신의 마음이<br>예수님께 날아가고 있어요 ✨<br><br>화면을 바라봐 주세요</div>
+  <button class="again-btn" id="againBtn">다시 쓰기 ✦</button>
+</div>
+<div id="overlay"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const cfg={apiKey:"AIzaSyAF8NZt4sy8S17jWdoZe06TTOOiF3gwccU",authDomain:"church-letters.firebaseapp.com",databaseURL:"https://church-letters-default-rtdb.firebaseio.com",projectId:"church-letters",storageBucket:"church-letters.firebasestorage.app",messagingSenderId:"969302363841",appId:"1:969302363841:web:f792105dad4e45b2cb8e40"};
+const db=getDatabase(initializeApp(cfg));
+
+const sel=new Set();
+document.querySelectorAll(".emoji-btn").forEach(b=>{
+  b.addEventListener("click",()=>{const e=b.dataset.e;sel.has(e)?(sel.delete(e),b.classList.remove("on")):(sel.add(e),b.classList.add("on"));});
+});
+
+const ta=document.getElementById("msg"),cnt=document.getElementById("cnt");
+ta.addEventListener("input",()=>{const l=ta.value.length;cnt.textContent=`${l} / 150`;cnt.classList.toggle("warn",l>130);});
+
+function burst(){
+  const ov=document.getElementById("overlay");
+  const sym=["✦","🕊️","❤️","✝️","⭐","✨","🌿","💛"];
+  for(let i=0;i<18;i++){
+    const el=document.createElement("span");el.className="fly";
+    el.textContent=sym[~~(Math.random()*sym.length)];
+    el.style.left=(20+Math.random()*60)+"%";el.style.top=(50+Math.random()*30)+"%";
+    const a=(-60+Math.random()*120)*Math.PI/180,d=100+Math.random()*180;
+    el.style.setProperty("--tx",Math.cos(a)*d+"px");el.style.setProperty("--ty",-(d*.8+Math.random()*90)+"px");
+    el.style.animationDelay=(Math.random()*.4)+"s";el.style.fontSize=(15+Math.random()*14)+"px";
+    ov.appendChild(el);setTimeout(()=>el.remove(),2000);
+  }
+}
+
+document.getElementById("sendBtn").addEventListener("click",async()=>{
+  const name=document.getElementById("name").value.trim()||"익명";
+  const text=ta.value.trim();const emojis=[...sel].join(" ");
+  if(!text){ta.focus();ta.style.borderColor="#e07050";setTimeout(()=>ta.style.borderColor="",1500);return;}
+  const btn=document.getElementById("sendBtn"),sp=document.getElementById("sp");
+  btn.disabled=true;sp.style.display="block";
+  try{
+    await push(ref(db,"letters"),{name,emojis,text,timestamp:Date.now()});
+    burst();
+    setTimeout(()=>{document.getElementById("main").style.display="none";document.getElementById("suc").classList.add("show");},500);
+  }catch(e){alert("전송 오류. 다시 시도해주세요.");btn.disabled=false;sp.style.display="none";}
+});
+
+document.getElementById("againBtn").addEventListener("click",()=>{
+  document.getElementById("name").value="";ta.value="";cnt.textContent="0 / 150";cnt.classList.remove("warn");
+  sel.clear();document.querySelectorAll(".emoji-btn").forEach(b=>b.classList.remove("on"));
+  document.getElementById("suc").classList.remove("show");document.getElementById("main").style.display="block";
+  document.getElementById("sendBtn").disabled=false;document.getElementById("sp").style.display="none";
+});
+</script>
+</body>
+</html>
